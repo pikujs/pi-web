@@ -7,9 +7,7 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       version = "1.202608.1+nix1";
-    in
-    {
-      packages.${system}.default = pkgs.buildNpmPackage {
+      package = pkgs.buildNpmPackage {
         pname = "pi-web";
         inherit version;
         src = self;
@@ -24,5 +22,14 @@
           mainProgram = "pi-web";
         };
       };
+    in
+    {
+      packages.${system}.default = package;
+
+      # Home-manager module: enables the two user services (session daemon +
+      # web server) declaratively. Consume with:
+      #   modules = [ inputs.pi-web.homeManagerModules.default
+      #               { services.pi-web.enable = true; } ];
+      homeManagerModules.default = import ./modules/home-manager.nix package;
     };
 }
